@@ -1,0 +1,71 @@
+version: "3.9"
+
+services:
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: ingestion_service
+    volumes:
+      - ./knowledge_store:/app/knowledge_store
+    working_dir: /app/backend
+    command: python ingestion_engine.py
+
+  vector-api:
+    build:  
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: vector-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./knowledge_store:/app/knowledge_store
+    working_dir: /app/backend
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    restart: always
+    # additional prompth
+    healthcheck:                                          # ← added
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      - ingestion
+    # additional prompth
+
+  agent-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: contact_center_agent
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./knowledge_store:/app/knowledge_store
+    working_dir: /app/agent_backend
+    command: uvicorn main:app --host 0.0.0.0 --port 9000
+    restart: always
+    depends_on:
+      vector-api:
+        condition: service_healthy
+        # condition: service_healthy 
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: contact_center_ui
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./ui:/app/ui
+      - ./logs:/app/logs
+    working_dir: /app/ui
+    environment:
+      - AGENT_URL=http://agent-service:9000
+    command: streamlit run agent_chat_ui.py --server.port 8501 --server.address 0.0.0.0
+    restart: always
+    depends_on:
+      - agent-service

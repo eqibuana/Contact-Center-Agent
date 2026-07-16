@@ -1,0 +1,37 @@
+# langchain
+# langchain-core
+# langchain-community
+# langchain-text-splitters
+# faiss-cpu
+# unstructured[pdf,docx,pptx]
+ollama
+streamlit
+fastapi
+uvicorn
+numpy==1.26.4
+sentence-transformers==3.0.1
+transformers==4.41.2
+torch>=2.2
+pytesseract
+xlrd
+openpyxl
+# fastapi
+# uvicorn
+pandas==2.2.2
+
+langchain==0.2.16
+langchain-community==0.2.16
+faiss-cpu==1.8.0
+
+unstructured[docx,pdf,pptx]==0.14.10
+pypdf==4.2.0
+python-docx>=1.1.2
+
+fastapi==0.111.0
+uvicorn==0.30.1
+
+streamlit>=1.30
+
+tqdm
+requests
+langchain-openai

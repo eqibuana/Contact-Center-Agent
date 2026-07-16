@@ -1,0 +1,50 @@
+ai-knowledge-ingestion/
+│
+├── docker/
+│   └── Dockerfile
+│
+├── agent_backend/
+│   ├── generate_node.py
+│   ├── graph_agent.py
+│   ├── language_detect.py
+│   ├── main.py
+│   ├── retrieve_node.py
+│   └── state.py
+│
+├── backend/
+│   ├── ingestion_engine.py
+│   ├── file_loader.py
+│   ├── chunk_engine.py
+│   ├── vector_store.py
+│   └── api.py
+│
+├── knowledge_store/
+│   ├── raw/
+│   └── vector_db/
+│
+├── ui/
+│   └── agent_chat_ui.py
+│
+├── logs/
+│   └── chat_history.json
+│
+├── requirements.txt
+└── docker-compose.yml
+
+---------------------
+Architecture for retrieval
+---------------------
+Customer
+   │
+   ▼
+Contact Center AI Agent
+   │
+   ├── Detect Language
+   ├── Retrieve Knowledge
+   └── Generate Answer (same language)
+         │
+         ▼
+     Vector API
+         │
+         ▼
+      FAISS DB
